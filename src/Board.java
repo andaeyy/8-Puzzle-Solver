@@ -24,6 +24,19 @@ public class Board {
     public Board(int[][] tiles) {
         // TODO (Step B1): save n, and COPY the tiles into your own new array.
         //                 Do not just write this.tiles = tiles: the caller could change it later.
+        n = tiles.length;
+        this.tiles = new int[n][n];
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < n; j++){
+                this.tiles[i][j] = tiles[i][j];
+                int oldy = (tiles[i][j] -1) % n ; int oldx = (tiles[i][j]-1) / n;
+                if (tiles[i][j] != 0) {
+                    if (oldy != j || oldx != i) hamming++;
+                    manhattan += Math.abs(oldx - i);
+                    manhattan += Math.abs(oldy-j);
+                }
+            }
+        }
         // TODO (Step B2): while you copy, add up hamming and manhattan.
         //                 Skip the blank (0): it is not a tile.
     }
@@ -38,27 +51,37 @@ public class Board {
     public String toString() {
         // TODO (Step B1): build the string with a StringBuilder.
         //                 Tip: String.format("%2d ", tile) lines the numbers up.
-        return "";
+        String ans = "";
+        ans += n;
+        ans += "\n";
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < n; j++){
+                ans += tiles[i][j];
+                ans += " ";
+            }
+            ans += "\n";
+        }
+        return ans;
     }
 
     /** The board size n. */
     public int dimension() {
-        return 0;   // TODO (Step B1)
+        return n;
     }
 
     /** Number of tiles out of place (the blank does not count). */
     public int hamming() {
-        return -1;  // TODO (Step B2): return the value you calculated in the constructor
+        return hamming;
     }
 
     /** Sum, over all tiles, of the rows + columns each tile is away from its goal spot. */
     public int manhattan() {
-        return -1;  // TODO (Step B2): return the value you calculated in the constructor
+        return manhattan;
     }
 
     /** Is this the goal board? */
     public boolean isGoal() {
-        return false;   // TODO (Step B3). Hint: which distance is 0 exactly at the goal?
+        return hamming == 0 || manhattan == 0;
     }
 
     /** Same size and the same tile in every position? */
@@ -69,7 +92,17 @@ public class Board {
         //   2. if y is null, or y.getClass() != this.getClass(), return false
         //   3. cast y to a Board; different n means not equal
         //   4. compare every tile
-        return false;
+        if (this == y) return true;
+        if (y == null || y.getClass() != this.getClass()) return false;
+        Board newy = (Board) y;
+        if (this.dimension() != newy.dimension()) return false;
+
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < n; j++){
+                if (newy.tiles[i][j]!= this.tiles[i][j]) return false;
+            }
+        }
+        return true;
     }
 
     /** Every board one move away: 2, 3 or 4 boards depending on where the blank is. */
@@ -79,6 +112,12 @@ public class Board {
         //   2. for each direction (up, down, left, right) that stays on the board:
         //        copy the tiles, swap the blank with that tile, and add new Board(copy) to a list
         //   3. return the list (a java.util.ArrayList<Board> is an Iterable<Board>)
+        int x = 0; int y = 0;
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < n; j++){
+                if (tiles[i][j] == 0) {x = i; y= j;}
+            }
+        }
         return null;
     }
 
