@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * One n-by-n slider-puzzle board. A Board is IMMUTABLE: once it is built,
  * its tiles never change. neighbors() and twin() build NEW boards.
@@ -16,7 +19,8 @@ public class Board {
     private int[][] tiles;   // your own private copy of the tiles
     private int n;           // the board is n-by-n
     private int hamming;     // Step B2: calculate once in the constructor, then return it
-    private int manhattan;   // Step B2: calculate once in the constructor, then return it
+    private int manhattan;
+    public int x; public int y;// Step B2: calculate once in the constructor, then return it
 
     /**
      * Build a board from an n-by-n array, where tiles[row][col] is the tile at (row, col).
@@ -29,6 +33,7 @@ public class Board {
         for (int i = 0; i < n; i++){
             for (int j = 0; j < n; j++){
                 this.tiles[i][j] = tiles[i][j];
+                if (tiles[i][j] == 0){ x = i; y = j;}
                 int oldy = (tiles[i][j] -1) % n ; int oldx = (tiles[i][j]-1) / n;
                 if (tiles[i][j] != 0) {
                     if (oldy != j || oldx != i) hamming++;
@@ -37,6 +42,7 @@ public class Board {
                 }
             }
         }
+
         // TODO (Step B2): while you copy, add up hamming and manhattan.
         //                 Skip the blank (0): it is not a tile.
     }
@@ -112,20 +118,46 @@ public class Board {
         //   2. for each direction (up, down, left, right) that stays on the board:
         //        copy the tiles, swap the blank with that tile, and add new Board(copy) to a list
         //   3. return the list (a java.util.ArrayList<Board> is an Iterable<Board>)
-        int x = 0; int y = 0;
-        for (int i = 0; i < n; i++){
-            for (int j = 0; j < n; j++){
-                if (tiles[i][j] == 0) {x = i; y= j;}
+        ArrayList<Board> ans = new ArrayList<Board>();
+        int[] dx = {-1,1,0,0,};
+        int[] dy = {0,0,-1,1};
+        for (int i = 0; i < 4; i++){
+            int nx = x + dx[i]; int ny = y + dy[i];
+            if (nx >= 0 && nx < n && ny >= 0 && ny < n){
+                int[][] copy = new int[n][n];
+                for (int a = 0; a < n; a++){
+                    for (int b = 0; b < n; b++){
+                        copy[a][b] = tiles[a][b];
+                    }
+                }
+                copy[x][y] = tiles[nx][ny];
+                copy[nx][ny] = 0;
+                ans.add(new Board(copy));
+
             }
         }
-        return null;
+        return ans;
     }
 
     /** A board made by swapping one pair of tiles (never the blank). */
     public Board twin() {
-        // TODO (Step B5): copy the tiles and swap the first two tiles of row 0.
-        //                 If the blank is in row 0, use row 1 instead.
-        return null;
+        int[][] copy = new int[n][n];
+        for (int a = 0; a < n; a++){
+            for (int b = 0; b < n; b++){
+                copy[a][b] = tiles[a][b];
+            }
+        }
+        if (copy[0][0] != 0 && copy[0][1] != 0) {
+            int x = copy[0][0];
+            copy[0][0] = copy[0][1];
+            copy[0][1] = x;
+        }
+        else{
+            int x = copy[n-1][n-1];
+            copy[n-1][n-1] = copy[n-2][n-1];
+            copy[n-2][n-1] = x;
+        }
+        return new Board(copy);
     }
 
     /** Quick check: prints the example board from the assignment page. */
